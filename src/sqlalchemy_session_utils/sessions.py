@@ -81,17 +81,18 @@ def initialize_engine(
     """
     Create an engine and bind it to a scoped session.
     """
-    connect_args: dict[str, Any] = {}
+    connect_args: dict[str, Any] = {
+        "options": f"-c lock_timeout={lock_timeout_ms} -c statement_timeout={statement_timeout_ms}"
+    }
     if application_name:
         connect_args["application_name"] = application_name
-        connect_args["options"] = f"-c lock_timeout={lock_timeout_ms} -c statement_timeout={statement_timeout_ms}"
 
     engine = create_engine(
         url,
         pool_size=pool_size,
         max_overflow=max_overflow,
         echo=echo,
-        **({"connect_args": connect_args} if connect_args else {}),
+        connect_args=connect_args,
     )
 
     scoped.configure(bind=engine)
